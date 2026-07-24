@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:video_player/video_player.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_volume_controller/flutter_volume_controller.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.blankie.musicplayer.channel.audio',
+    androidNotificationChannelName: 'Blankie Music',
+    notificationColor: Colors.cyan,
+  );
+  await WakelockPlus.enable();
+  runApp(const BlankiesMusicPlayer());
+}
+
+class BlankiesMusicPlayer extends StatelessWidget {
+  const BlankiesMusicPlayer({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: "Blankie's Music Player (Ad Free)",
+      theme: ThemeData.dark().copyWith(primaryColor: Colors.cyanAccent),
+      home: const MainScreen(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  final AudioPlayer _player = AudioPlayer();
+  YoutubePlayerController? _ytController;
+  VideoPlayerController? _localController;
+  double volume = 1.0;
+  double bass = 0.0;
+
+  // Add playlist, equalizer, etc. as needed
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Blankie's Music Player")),
+      body: Center(
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Text("🎵 Ready to Play", style: TextStyle(fontSize: 24)),
+          // Add player UI, sliders for volume/bass, buttons for YT/local
+          Slider(value: volume, onChanged: (v) => setState(() { volume = v; FlutterVolumeController.setVolume(v); })),
+          Slider(value: bass, min: -12, max: 12, onChanged: (v) => setState(() => bass = v)),
+        ]),
+      ),
+      bottomNavigationBar: BottomNavigationBar(items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+        BottomNavigationBarItem(icon: Icon(Icons.music_note), label: "Library"),
+        BottomNavigationBarItem(icon: Icon(Icons.play_circle), label: "Now Playing"),
+      ]),
+    );
+  }
+}
